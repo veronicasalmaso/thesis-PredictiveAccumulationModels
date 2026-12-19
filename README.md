@@ -12,3 +12,4 @@ Applicazione della funzione di link all'intero predittore lineare invece che all
 
 ## Struttura repository
 - `/notes`: appunti incontri e riassunti letteratura
+- `/code`: script R e Stan
