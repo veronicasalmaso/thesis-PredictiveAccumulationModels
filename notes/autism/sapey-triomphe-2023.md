@@ -1,0 +1,31 @@
+# Sapey-Triomphe et al. (2023) / autism2
+
+**Neural correlates of hierarchical predictive processes in autistic adults, Nature Communications (2023), 14:3640** - _Laurie-Anne Sapey-Triomphe, Lauren Pattyn, Veith Weilnhammer, Philipp Sterzer & Johan Wagemans_ (DOI: https://doi.org/10.1038/s41467-023-38580-9)
+
+**Dati e codici:** dati comportamentali e i codici delle analisi (https://doi.org/10.5281/zenodo.7808070). I dati fMRI grezzi non sono disponibili per privacy.
+
+**Popolazione:** 52 partecipanti per le analisi comportamentali e modellistiche (appaiati per età, rapporto maschi/femmine, mano dominante e QI totale):
+- **26 NT** (13M/13F; età media 30.9 ± 8.3 anni; 2 mancini / 24 destrimani; QI WAIS-IV 113.9 ± 12.3 [mancante per 4 non madrelingua olandesi]; AQ 13.0 ± 6.2; IU 27.9 ± 8.4; GSQ 34.5 ± 16.7; nessuna comorbilità o farmaco).
+- **26 ASD** (13M/13F; età media 32.2 ± 9.5 anni; 5 mancini / 21 destrimani; QI 112.1 ± 16.5; AQ 32.1 ± 8.7; IU 42.7 ± 6.6; GSQ 53.3 ± 21.2; diagnosi standardizzata DSM-5 di ASD idiopatico). Cinque ASD presentavano comorbilità (4 ADHD, 2 dislessia, 1 Tourette; risultati invariati rimuovendoli) e 11 assumevano farmaci.
+- **Criteri:** età 18–50 anni, vista e udito normali o corretti, idoneità MRI, QI ≥ 70; esclusione per NT con AQ > 32.
+- **Sottoinsiemi neuroimaging:** **26 NT e 25 ASD** per fMRI (1 ASD non ha tollerato il rumore dello scanner; inoltre 1 ASD ha 3 run invece di 5 per outlier di movimento), **25 NT e 25 ASD** per il *localizer* retinotopico e **26 NT e 24 ASD** per la DCM.
+
+**Task:** Apprendimento associativo crossmodale (adattato da Weilnhammer et al., 2018) eseguito in scanner fMRI: **360 trial totali** suddivisi in **5 run da 72 trial**, più un *localizer* retinotopico e un breve task post-fMRI di *confidence rating* (48 trial: 50% ambigui, 50% non ambigui; scala 1–4 trasformata in 100%–0%).
+- Singolo trial: tono basso (352 Hz) o alto (576 Hz) per 500 ms -> jitter 100–300 ms -> schermata di **predizione** (1000 ms: scelta CW/CCW sulla direzione attesa) -> due puntini verticali (600 ms) -> rotazione CW/CCW in 33 ms (oppure salto senza rotazione nei trial ambigui) -> due puntini orizzontali (600 ms) -> schermata di **percezione** (1000 ms: scelta CW/CCW sulla direzione percepita) -> ITI 1000–2000 ms.
+- Contingenza e volatilità: in ogni sequenza di 8 trial, **75%** *unambiguous expected* (associazione prevalente tono–rotazione), **12.5%** *unambiguous unexpected* e **12.5%** *ambiguous* (assenza di rotazione, per misurare il bias dei prior). L'associazione tono–rotazione si inverte ogni **16, 24 o 32 trial** consecutivi.
+
+**Modello:** Modello bayesiano gerarchico a due componenti (Weilnhammer et al., 2018), invertito **run per run** sulle **scelte binarie** (`y_prediction` e `y_percept`, **non** sui tempi di reazione) con TAPAS / HGF 4.0 toolbox (ottimizzazione quasi-Newton BFGS, MATLAB R2020b):
+- **Livello di contingenza:** **HGF a 3 livelli** per input binari (Mathys et al., 2011, 2014), con parametri $\omega_2$, $\omega_3$, $\kappa_2$, $\beta$ e parametro di decisione inversa $\zeta$.
+- **Livello percettivo:** accoppiato all'HGF, valuta l'influenza di apprendimento associativo (`A`, precisione $\pi_a$), memoria sensoriale (`S`, $\pi_s$) e priming (`P`, $\pi_p$) confrontando **8 modelli** (`0`, `S`, `P`, `SP`, `A`, `AS`, `PS`, `APS`).
+- **Confronto modelli (BMS random-effects, SPM12):** vince **A** (*Associative learning*) in entrambi i gruppi, con *protected exceedance probability* **1.00** nei NT e **0.65** negli ASD (seguito da `AS` con **0.35** negli ASD). Parametri estratti tramite *Bayesian Model Averaging* (BMA).
+- **fMRI model-based e DCM:** GLM con 2 regressori (`Tone` e `Rotation`) e 9 modulatori parametrici dall'HGF ($|\hat{\mu}_3|, \hat{\pi}_3, |\hat{\mu}_2|, \hat{\pi}_2, \mu_a$ su `Tone`; $|\epsilon_3|, |\epsilon_2|, |\delta_q|, P(\Theta_1)$ su `Rotation`); *Dynamic Causal Modeling* (8 modelli M1–M8 su AUD, OCC sinistra/destra, OFC e INS) per testare modulazioni *top-down* e *bottom-up*.
+
+**Risultati:**
+- **Comportamento:** nessuna differenza significativa tra gruppi. Predizioni corrette: NT 76% (±9), ASD 73% (±11) ($p = 0.38$). Percezione corretta nei trial non ambigui: 99% (±1) in entrambi; nei trial ambigui coerente con la contingenza: NT 72% (±12), ASD 66% (±13) (trend non significativo: $t(50) = 1.7, p = 0.095, d = 0.47$). *Confidence* inferiore nei trial ambigui (60%±30 vs 90%±14), senza effetto gruppo.
+- **Parametri HGF (BMA):** nessuna differenza significativa tra gruppi per $\pi_a$ (NT 1.37 ± 0.28, ASD 1.32 ± 0.28; $p = 0.52$), $\omega_2$ (NT −0.72 ± 0.86, ASD −0.89 ± 1.28; $p = 0.59$) e $\omega_3$ (NT −6.23 ± 0.09, ASD −6.25 ± 0.11; $p = 0.56$). $\pi_a$ correla positivamente con predizioni corrette ($r = 0.50$) e bias nei trial ambigui ($r = 0.66$); nei soli NT (correzione FDR), correla negativamente con tratti autistici (AQ, $r = -0.54$) e sensibilità sensoriale (GSQ, $r = -0.54$).
+- **fMRI (predizioni):** organizzazione gerarchica condivisa e attivazione proattiva retinotopica al tono (nessuna differenza di gruppo su $\mu_a$, anche se negli ASD nella maschera CW il test è $p = 0.08$). Correlazioni **più forti negli ASD rispetto ai NT** per $|\hat{\mu}_3|$ (volatilità) in **OFC sinistra, PCC bilaterale e pSTS destra** e per $|\hat{\mu}_2|$ (contingenza) nel **complesso retrospleniale destro**; $\hat{\pi}_2$ correla di più in ASD > NT nel giro parietale superiore destro, mentre $\hat{\pi}_3$ di più in NT > ASD nel giro frontale superiore sinistro.
+- **fMRI (errori di previsione):** nessuna differenza di gruppo su $|\epsilon_3|$ e $|\delta_q|$. Su $|\epsilon_2|$ (2° livello), differenza ASD > NT in **ACC sinistra** (correlazione negativa nei NT e assente negli ASD, $p = 0.709$) e **putamen sinistro** (correlazione più forte negli ASD).
+- **DCM:** **M8** (modulazione *top-down* da $|\hat{\mu}_2|, |\hat{\mu}_3|$ e *bottom-up* da $|\epsilon_2|, |\epsilon_3|$) è il modello migliore in entrambi i gruppi (PXP: 0.95 NT, 0.54 ASD; negli ASD seguito da M6 con PXP 0.33), senza differenze significative tra gruppi sulle modulazioni.
+
+**Note:**
+- il task usa risposte binarie con finestre fisse di 1000 ms nello scanner e l'articolo modella solo le scelte (non i RT)
